@@ -15,11 +15,11 @@
   border-top:1px solid #e5e9ef;padding:10px 0;
 }
 .mo-pair-heading,#exportBoard .ex-pair-heading{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
-.mo-pair-heading strong,#exportBoard .ex-pair-heading strong{font-size:12px;line-height:1.35;font-weight:850;letter-spacing:.035em;color:#515c6a}
+.mo-pair-heading strong,#exportBoard .ex-pair-heading strong{font-size:13px;line-height:1.35;font-weight:850;letter-spacing:.035em;color:#515c6a}
 .mo-pair-values,#exportBoard .ex-pair-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;min-width:0}
 .mo-slot,#exportBoard .ex-slot{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
 .mo-slot+.mo-slot,#exportBoard .ex-slot+.ex-slot{border-left:1px solid #e5e9ef;padding-left:14px}
-.mo-slot-label,#exportBoard .ex-slot-label{font-size:11.5px;line-height:1.35;font-weight:750;color:#687381;letter-spacing:.012em}
+.mo-slot-label,#exportBoard .ex-slot-label{font-size:13px;line-height:1.35;font-weight:750;color:#687381;letter-spacing:.012em}
 .mo-slot b{display:block;min-width:0;max-width:100%;font-size:20px;font-weight:850;line-height:1.28;color:#17212f;letter-spacing:-.01em;overflow-wrap:anywhere}
 .mo-slot.is-missing .mo-slot-label,.mo-slot.is-missing b,
 #exportBoard .ex-slot.is-missing .ex-slot-label,#exportBoard .ex-slot.is-missing b{color:#b42318}
@@ -27,7 +27,7 @@
 .mo-pair-heading .mo-crew{margin:0;padding:5px 8px;font-size:11px;line-height:1.3;border-radius:7px;font-weight:850}
 .mo-set{padding-top:10px;margin-top:auto;border-top:1px solid #e5e9ef;opacity:1}
 .mo-settitle{font-size:11px;line-height:1.3;letter-spacing:.075em;color:#576474;margin-bottom:6px}
-.mo-setline{font-size:12.5px;line-height:1.35;padding:2px 0;color:#465366;gap:10px}
+.mo-setline{font-size:13px;line-height:1.25;padding:1px 0;color:#465366;gap:10px}
 .mo-setline span:first-child{font-weight:600}
 .mo-setline span:last-child{font-weight:850;color:#1e2937}
 .mo-weeklabel{min-height:0;padding:14px}
@@ -54,17 +54,17 @@
 #exportBoard .ex-cardhead span{font-size:13px}
 #exportBoard .ex-body{padding:12px 14px 13px}
 #exportBoard .ex-row.ex-product{grid-template-columns:114px minmax(0,1fr);padding:8px 0 11px;gap:13px;align-items:baseline;border-bottom:0}
-#exportBoard .ex-row.ex-product strong{font-size:13px;line-height:1.35;letter-spacing:.035em;color:#515c6a;padding:0}
+#exportBoard .ex-row.ex-product strong{font-size:14px;line-height:1.35;letter-spacing:.035em;color:#515c6a;padding:0}
 #exportBoard .ex-row.ex-product b{font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:900}
 #exportBoard .ex-pair{grid-template-columns:114px minmax(0,1fr);gap:13px;padding:11px 0}
-#exportBoard .ex-pair-heading strong{font-size:13px}
-#exportBoard .ex-slot-label{font-size:12.5px}
+#exportBoard .ex-pair-heading strong{font-size:14px}
+#exportBoard .ex-slot-label{font-size:14px}
 #exportBoard .ex-slot b{display:block;max-width:100%;font-size:23px;line-height:1.28;font-weight:850;color:#17212f;letter-spacing:-.012em;overflow-wrap:anywhere}
-#exportBoard .ex-slot.is-missing b{font-size:18px;line-height:1.4}
+#exportBoard .ex-slot.is-missing b{font-size:20px;line-height:1.4}
 #exportBoard .ex-pair-heading .ex-crew{margin:0;padding:5px 8px;font-size:12px;line-height:1.3;border-radius:7px;font-weight:850}
 #exportBoard .ex-set{padding-top:11px;border-top:1px solid #e5e9ef;opacity:1}
-#exportBoard .ex-settitle{font-size:12.5px;line-height:1.3;letter-spacing:.065em;color:#576474;margin-bottom:6px}
-#exportBoard .ex-setline{font-size:13px;line-height:1.35;padding:2px 0;gap:10px;color:#465366}
+#exportBoard .ex-settitle{font-size:14px;line-height:1.3;letter-spacing:.065em;color:#576474;margin-bottom:6px}
+#exportBoard .ex-setline{font-size:16px;line-height:1.25;padding:1px 0;gap:10px;color:#465366}
 #exportBoard .ex-setline span:first-child{font-weight:650}
 #exportBoard .ex-setline span:last-child{font-weight:850;color:#1e2937}
 #exportBoard .ex-exportnote{font-size:12px;line-height:1.4}
@@ -80,6 +80,8 @@
   .mo-slot+.mo-slot,#exportBoard .ex-slot+.ex-slot{padding-left:10px}
 }
 @container (max-width:290px){
+  #exportBoard .ex-setline{font-size:13px;line-height:1.3}
+  .mo-setline{font-size:12px}
   .mo-slot b,#exportBoard .ex-slot b{font-size:18px}
   .mo-slot.is-missing b,#exportBoard .ex-slot.is-missing b{font-size:16px}
   .mo-slot-label,#exportBoard .ex-slot-label{font-size:11.5px}
@@ -95,7 +97,7 @@
   .mo-row.mo-product strong{font-size:12px}
   .mo-row.mo-product b{font-size:22px}
   .mo-slot b{font-size:19px}
-  .mo-setline{font-size:12.5px}
+  .mo-setline{font-size:13px}
   .mo-weeklabel{min-height:0!important}
   .mo-weeklabel b{font-size:18px}
   .mo-weeklabel span{font-size:11.5px}
@@ -104,7 +106,7 @@
   .mo-cardhead .date{font-size:21px}
   .mo-pair{padding:9px 0}
   .mo-slot b{font-size:18px}
-  .mo-setline{font-size:12px}
+  .mo-setline{font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){
   .mo-card{transition:none}

@@ -137,14 +137,17 @@ function cardHTML(x){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const head=`<div class="daytop" style="background:${dc.soft}"><div class="dayidentity"><i class="marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.main}">${dc.th}</div><div class="datebig">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'long'})}</div></div></div><div class="tools"><button class="iconbtn" data-edit="${x.id}">✎</button></div></div>`;
   if(x.kind==='special') return `<article class="daycard">${head}<div class="special"><div class="specialtitle" style="background:${dc.soft};color:${dc.main}">${esc(x.title||'Special Event')}</div></div></article>`;
-  let rows='';
-  if(x.speaker) rows+=hmrow('SPEAKER',x.speaker);
-  if(x.product) rows+=hmrow('PRODUCT',x.product);
-  if(x.kind==='hm_large'&&x.bring) rows+=hmrow('BRING',x.bring);
+  const speakers=NLGParts.speaker(x.speaker);
+  let rows=hmrow('PRODUCT',x.product)+hmrow('SPEAKER 1',speakers[0])+hmrow('SPEAKER 2',speakers[1]);
+  rows+=`<div class="hm-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
+  if(x.kind==='hm_large'){
+    const brings=NLGParts.bring(x.bring);
+    rows+=hmrow('เครื่อง',brings[0])+hmrow('อุปกรณ์สาธิต',brings[1]);
+  }
   const sets=state.settings.map(s=>`<div class="setline"><b>${esc(s.label)}</b><span>${esc(s.value)}</span></div>`).join('');
   return `<article class="daycard">${head}<div class="body"><div class="hmrows">${rows||'<div class="label">ไม่มีรายละเอียด HM</div>'}</div><div class="setbox"><div class="settitle">SET • DEFAULT</div>${sets}</div></div></article>`
 }
-function hmrow(label,value){return `<div class="hmrow"><div class="label">${label}</div><div class="value">${esc(value)}</div></div>`}
+function hmrow(label,value){const empty=!String(value??'').trim();return `<div class="hmrow${empty?' is-missing':''}"><div class="label">${label}</div><div class="value">${empty?'ยังไม่มีคนลง':esc(value)}</div></div>`}
 
 function setKind(k){
   kind=k;
@@ -152,13 +155,20 @@ function setKind(k){
   $('#hmFields').style.display=k==='special'?'none':'block';
   $('#specialFields').style.display=k==='special'?'block':'none';
   $('#bringBox').style.display=k==='hm_large'?'block':'none';
-  if(k==='hm_small'){$('#bringOn').checked=false;$('#fBring').value=''}
+  if(k==='hm_small'){$('#bringOn').checked=false;$('#fBringMachine').value='';$('#fBringDemo').value=''}
   syncOptionBoxes();
 }
+function updateSpeakerCount(){
+  const people=$('#speakerOn').checked?[$('#fSpeaker1').value,$('#fSpeaker2').value]:['',''];
+  const missing=2-people.filter(x=>x.trim()).length;
+  const el=$('#speakerCount');el.textContent=missing?'ยังขาด '+missing+' คน':'ครบ 2 คน';el.classList.toggle('is-missing',missing>0);
+}
 function syncOptionBoxes(){
-  [['speakerOn','speakerBox','fSpeaker'],['productOn','productBox','fProduct'],['bringOn','bringBox','fBring']].forEach(([c,b,i])=>{
-    const on=$('#'+c).checked;$('#'+b).classList.toggle('disabled',!on);$('#'+i).disabled=!on;
-  })
+  [['speakerOn','speakerBox',['fSpeaker1','fSpeaker2']],['productOn','productBox',['fProduct']],['bringOn','bringBox',['fBringMachine','fBringDemo']]].forEach(([c,b,inputs])=>{
+    const on=$('#'+c).checked;$('#'+b).classList.toggle('disabled',!on);
+    inputs.forEach(id=>{$('#'+id).disabled=!on});
+  });
+  updateSpeakerCount();
 }
 function openItem(id=null,date=null){
   editId=id;
@@ -166,7 +176,10 @@ function openItem(id=null,date=null){
   $('#formTitle').textContent=id?'แก้ไขวัน':'เพิ่มวัน';
   $('#deleteZone').hidden=!id;
   $('#fDate').value=x?.event_date||date||`${month.value}-01`;
-  $('#fSpeaker').value=x?.speaker||'';$('#fProduct').value=x?.product||'';$('#fBring').value=x?.bring||'';$('#fTitle').value=x?.title||'';
+  const speakers=NLGParts.speaker(x?.speaker),brings=NLGParts.bring(x?.bring);
+  $('#fSpeaker1').value=speakers[0];$('#fSpeaker2').value=speakers[1];
+  $('#fBringMachine').value=brings[0];$('#fBringDemo').value=brings[1];
+  $('#fProduct').value=x?.product||'';$('#fTitle').value=x?.title||'';
   $('#speakerOn').checked=!!x?.speaker || !x;
   $('#productOn').checked=!!x?.product || !x;
   $('#bringOn').checked=!!x?.bring;
@@ -180,9 +193,9 @@ async function saveItem(){
   const pd=parse(d);if(pd.getFullYear()!==state.year||pd.getMonth()!==state.month)return toast('วันที่ต้องอยู่ในเดือนที่เลือก');
   const payload={
     id:editId||undefined,event_date:d,kind,
-    speaker:kind==='special'?'':($('#speakerOn').checked?$('#fSpeaker').value.trim():''),
+    speaker:kind==='special'?'':($('#speakerOn').checked?NLGParts.packSpeaker([$('#fSpeaker1').value,$('#fSpeaker2').value]):''),
     product:kind==='special'?'':($('#productOn').checked?$('#fProduct').value.trim():''),
-    bring:kind==='hm_large'&&$('#bringOn').checked?$('#fBring').value.trim():'',
+    bring:kind==='hm_large'&&$('#bringOn').checked?NLGParts.packBring([$('#fBringMachine').value,$('#fBringDemo').value]):'',
     title:kind==='special'?$('#fTitle').value.trim():''
   };
   if(kind==='special'&&!payload.title)return toast('ใส่ชื่อ Event');
@@ -229,11 +242,15 @@ function buildExport(){
   }).join('');
   board.innerHTML=`<div class="ex-head"><h1>${englishMonth(state.year,state.month)}</h1><p>Monthly HM Overview • แสดงเฉพาะวันที่มีตาราง</p></div>${weeksHTML||'<div class="empty">No schedule</div>'}`;
 }
+function hmExportRow(label,value){const empty=!String(value??'').trim();return `<div class="ex-row${empty?' is-missing':''}"><strong>${label}</strong><b>${empty?'ยังไม่มีคนลง':esc(value)}</b></div>`}
 function exportCard(x){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.main}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
   if(x.kind==='special')return `<div class="ex-card">${h}<div class="ex-special" style="color:${dc.main}">${esc(x.title||'Special Event')}</div></div>`;
-  let r='';if(x.speaker)r+=`<div class="ex-row"><strong>SPEAKER</strong><b>${esc(x.speaker)}</b></div>`;if(x.product)r+=`<div class="ex-row"><strong>PRODUCT</strong><b>${esc(x.product)}</b></div>`;if(x.kind==='hm_large'&&x.bring)r+=`<div class="ex-row"><strong>BRING</strong><b>${esc(x.bring)}</b></div>`;
+  const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
+  let r=hmExportRow('PRODUCT',x.product)+hmExportRow('SPEAKER 1',people[0])+hmExportRow('SPEAKER 2',people[1]);
+  r+=`<div class="ex-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
+  if(x.kind==='hm_large')r+=hmExportRow('เครื่อง',brings[0])+hmExportRow('อุปกรณ์สาธิต',brings[1]);
   const s=state.settings.map(z=>`<div class="ex-setline"><span>${esc(z.label)}</span><span>${esc(z.value)}</span></div>`).join('');
   return `<div class="ex-card">${h}<div class="ex-body">${r}<div class="ex-set">${s}</div></div></div>`
 }
@@ -254,6 +271,7 @@ async function exportPNG(){
 }
 
 $('#kindSeg').onclick=e=>{const b=e.target.closest('[data-kind]');if(b)setKind(b.dataset.kind)};
+['fSpeaker1','fSpeaker2'].forEach(id=>$('#'+id).addEventListener('input',updateSpeakerCount));
 ['speakerOn','productOn','bringOn'].forEach(id=>$('#'+id).onchange=syncOptionBoxes);
 $('#saveItem').onclick=saveItem;$('#cancelItem').onclick=closeItem;$('#deleteItem').onclick=()=>{if(editId)deleteItem(editId)};
 itemModal.onclick=e=>{if(e.target===itemModal)closeItem()};

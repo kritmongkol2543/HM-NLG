@@ -31,8 +31,10 @@ function card(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const h=`<div class="mo-cardhead" style="background:${dc.soft}"><i class="mo-marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.main}">${dc.th}</div><div class="date">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</div></div></div>`;
   if(x.kind==='special')return `<article class="mo-card mo-special-card" data-overview-edit="${x.id}" tabindex="0" role="button" aria-label="แก้ไข ${dc.th} ${d.getDate()}"><span class="mo-edit-hint">แตะเพื่อแก้ไข</span>${h}<div class="mo-special" style="background:${dc.soft};color:${dc.main}">SPECIAL EVENT</div></article>`;
-  let rows=row('product','PRODUCT',x.product)+row('speaker','SPEAKER',x.speaker);
-  if(x.kind==='hm_large')rows+=row('bring','BRING',x.bring);
+  const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
+  let rows=row('product','PRODUCT',x.product)+row('speaker','SPEAKER 1',people[0])+row('speaker','SPEAKER 2',people[1]);
+  rows+=`<div class="mo-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
+  if(x.kind==='hm_large')rows+=row('bring','เครื่อง',brings[0])+row('bring','อุปกรณ์สาธิต',brings[1]);
   const sets=(settings||[]).map(z=>`<div class="mo-setline"><span>${esc(z.label)}</span><span>${esc(z.value)}</span></div>`).join('');
   return `<article class="mo-card" data-overview-edit="${x.id}" tabindex="0" role="button" aria-label="แก้ไข ${dc.th} ${d.getDate()}"><span class="mo-edit-hint">แตะเพื่อแก้ไข</span>${h}<div class="mo-body"><div class="mo-keyrows">${rows}</div><div class="mo-set"><div class="mo-settitle">DEFAULT SET</div>${sets}</div></div></article>`
 }

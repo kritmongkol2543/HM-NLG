@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="export-columns-v6.css?v=13">
 <link rel="stylesheet" href="main-overview-v7.css?v=4">
 <link rel="stylesheet" href="responsive-v8.css?v=1">
+<link rel="stylesheet" href="hm-fields-v9.css?v=1">
 </head>
 <body>
 <div class="app">
@@ -42,9 +43,9 @@
     <button data-kind="hm_large">HM ใหญ่</button><button data-kind="hm_small">HM เล็ก</button><button data-kind="special">Special Event</button>
   </div></div>
   <div id="hmFields">
-    <div class="formbox" id="speakerBox"><div class="optrow"><input id="speakerOn" type="checkbox" checked><label for="speakerOn"><b>Speaker</b></label></div><input class="grow" id="fSpeaker" placeholder="เช่น แนน + สีน้ำ"></div>
+    <div class="formbox" id="speakerBox"><div class="optrow"><input id="speakerOn" type="checkbox" checked><label for="speakerOn"><b>Speaker (2 คน)</b></label></div><div class="hm-pair"><label for="fSpeaker1">Speaker 1<input id="fSpeaker1" autocomplete="off" placeholder="ชื่อคนที่ 1"></label><label for="fSpeaker2">Speaker 2<input id="fSpeaker2" autocomplete="off" placeholder="ชื่อคนที่ 2"></label></div><div class="hm-count is-missing" id="speakerCount" aria-live="polite">ยังขาด 2 คน</div></div>
     <div class="formbox" id="productBox"><div class="optrow"><input id="productOn" type="checkbox" checked><label for="productOn"><b>Product</b></label></div><input class="grow" id="fProduct" placeholder="เช่น Nutriplant / Artistry"></div>
-    <div class="formbox" id="bringBox"><div class="optrow"><input id="bringOn" type="checkbox"><label for="bringOn"><b>Bring</b></label></div><input class="grow" id="fBring" placeholder="เช่น โชค (เครื่อง) + แนน (สาธิต)"></div>
+    <div class="formbox" id="bringBox"><div class="optrow"><input id="bringOn" type="checkbox"><label for="bringOn"><b>Bring</b></label></div><div class="hm-pair"><label for="fBringMachine">เครื่อง<input id="fBringMachine" autocomplete="off" placeholder="ผู้รับผิดชอบเครื่อง"></label><label for="fBringDemo">อุปกรณ์สาธิต<input id="fBringDemo" autocomplete="off" placeholder="ผู้รับผิดชอบอุปกรณ์สาธิต"></label></div></div>
   </div>
   <div id="specialFields" style="display:none">
     <div class="field"><label>ชื่อ Event</label><input id="fTitle" placeholder="เช่น AwakeConnect #1"></div>
@@ -68,8 +69,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="legacy-migrate-v5.js?v=5"></script>
-<script src="app-v5.js?v=9"></script>
-<script src="main-overview-v7.js?v=6"></script>
-<script src="export-columns-v6.js?v=14"></script>
+<script src="hm-fields-v9.js?v=1"></script>
+<script src="app-v5.js?v=10"></script>
+<script src="main-overview-v7.js?v=7"></script>
+<script src="export-columns-v6.js?v=15"></script>
 </body>
 </html>

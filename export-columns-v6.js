@@ -33,9 +33,12 @@ function exCard(x,settings){
   const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.main}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
   if(x.kind==='special')return `<div class="ex-card ex-special-card">${h}<div class="ex-special" style="background:${dc.soft};color:${dc.main}">SPECIAL EVENT</div></div>`;
   let r='';
+  const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
   r+=detailRow('product','PRODUCT',x.product||'');
-  r+=detailRow('speaker','SPEAKER',x.speaker||'');
-  if(x.kind==='hm_large')r+=detailRow('bring','BRING',x.bring||'');
+  r+=detailRow('speaker','SPEAKER 1',people[0]);
+  r+=detailRow('speaker','SPEAKER 2',people[1]);
+  r+=`<div class="ex-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
+  if(x.kind==='hm_large')r+=detailRow('bring','เครื่อง',brings[0])+detailRow('bring','อุปกรณ์สาธิต',brings[1]);
   const s=(settings||[]).map(z=>`<div class="ex-setline"><span>${esc(z.label)}</span><span>${esc(z.value)}</span></div>`).join('');
   return `<div class="ex-card">${h}<div class="ex-body"><div class="ex-keyrows">${r}</div><div class="ex-set"><div class="ex-settitle">DEFAULT SET</div>${s}</div></div></div>`
 }

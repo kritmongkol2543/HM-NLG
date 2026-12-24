@@ -8,13 +8,13 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=[
-  {th:'อาทิตย์',main:'#f05b65',soft:'#fdebed'},
-  {th:'จันทร์',main:'#d59b00',soft:'#fff5cf'},
-  {th:'อังคาร',main:'#df6d9f',soft:'#fbe6ef'},
-  {th:'พุธ',main:'#4da875',soft:'#e8f6ee'},
-  {th:'พฤหัส',main:'#ed852a',soft:'#fff0df'},
-  {th:'ศุกร์',main:'#4779d8',soft:'#eaf1ff'},
-  {th:'เสาร์',main:'#8664d2',soft:'#f0ebfb'}
+  {th:'อาทิตย์',main:'#f05b65',ink:'#ad2330',soft:'#fdebed'},
+  {th:'จันทร์',main:'#d59b00',ink:'#725200',soft:'#fff5cf'},
+  {th:'อังคาร',main:'#df6d9f',ink:'#95284e',soft:'#fbe6ef'},
+  {th:'พุธ',main:'#4da875',ink:'#17643c',soft:'#e8f6ee'},
+  {th:'พฤหัส',main:'#ed852a',ink:'#90500f',soft:'#fff0df'},
+  {th:'ศุกร์',main:'#4779d8',ink:'#2855a0',soft:'#eaf1ff'},
+  {th:'เสาร์',main:'#8664d2',ink:'#663caa',soft:'#f0ebfb'}
 ];
 const MONDAY_ORDER=[1,2,3,4,5,6,0];
 function anchorFor(d){const x=new Date(d);x.setDate(x.getDate()+((7-x.getDay())%7));return x}
@@ -25,13 +25,13 @@ function englishMonth(y,m){return new Date(y,m,1).toLocaleDateString('en-US',{mo
 async function api(action,payload={}){const {data,error}=await sbx.rpc('nlg_schedule_api',{p_code:'',p_action:action,p_payload:payload});if(error)throw error;return data}
 function detailRow(type,label,value){
   const empty=!String(value??'').trim();
-  const text=empty?'ยังไม่มีคนลง':esc(value);
-  return `<div class="ex-row ex-${type}${empty?' is-missing':''}"><strong>${label}</strong><b>${text}</b></div>`
+  const text=empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value);
+  return `<div class="ex-row ex-${type}${empty&&type==='speaker'?' is-missing':''}"><strong>${label}</strong><b>${text}</b></div>`
 }
 function exCard(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
-  const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.main}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
-  if(x.kind==='special')return `<div class="ex-card ex-special-card">${h}<div class="ex-special" style="background:${dc.soft};color:${dc.main}">SPECIAL EVENT</div></div>`;
+  const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.ink}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
+  if(x.kind==='special')return `<div class="ex-card ex-special-card">${h}<div class="ex-special" style="background:${dc.soft};color:${dc.ink}">SPECIAL EVENT<span class="ex-special-title">${esc(x.title||"")}</span></div></div>`;
   let r='';
   const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
   r+=detailRow('product','PRODUCT',x.product||'');
@@ -53,7 +53,7 @@ function buildBoard(y,m,items,settings){
   });
   const tracks=dayMeta.map(x=>x.specialOnly?'minmax(150px,.58fr)':'minmax(0,1fr)').join(' ');
   const gridCols=`140px ${tracks||'minmax(0,1fr)'}`;
-  const heads=dayMeta.map(x=>{const d=DAY[x.di];return `<div class="ex-colhead${x.specialOnly?' is-special-col':''}" style="background:${d.soft};color:${d.main}">${d.th}</div>`}).join('');
+  const heads=dayMeta.map(x=>{const d=DAY[x.di];return `<div class="ex-colhead${x.specialOnly?' is-special-col':''}" style="background:${d.soft};color:${d.ink}">${d.th}</div>`}).join('');
   const rows=groups.map(g=>{
     const byDay={};
     g.items.forEach(x=>{const di=parse(x.event_date).getDay();(byDay[di]??=[]).push(x)});

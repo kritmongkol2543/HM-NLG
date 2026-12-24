@@ -8,13 +8,13 @@ const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=String(s).slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DAY=[
-  {th:'อาทิตย์',main:'#f05b65',soft:'#fdebed'},
-  {th:'จันทร์',main:'#d59b00',soft:'#fff5cf'},
-  {th:'อังคาร',main:'#df6d9f',soft:'#fbe6ef'},
-  {th:'พุธ',main:'#4da875',soft:'#e8f6ee'},
-  {th:'พฤหัส',main:'#ed852a',soft:'#fff0df'},
-  {th:'ศุกร์',main:'#4779d8',soft:'#eaf1ff'},
-  {th:'เสาร์',main:'#8664d2',soft:'#f0ebfb'}
+  {th:'อาทิตย์',main:'#f05b65',ink:'#ad2330',soft:'#fdebed'},
+  {th:'จันทร์',main:'#d59b00',ink:'#725200',soft:'#fff5cf'},
+  {th:'อังคาร',main:'#df6d9f',ink:'#95284e',soft:'#fbe6ef'},
+  {th:'พุธ',main:'#4da875',ink:'#17643c',soft:'#e8f6ee'},
+  {th:'พฤหัส',main:'#ed852a',ink:'#90500f',soft:'#fff0df'},
+  {th:'ศุกร์',main:'#4779d8',ink:'#2855a0',soft:'#eaf1ff'},
+  {th:'เสาร์',main:'#8664d2',ink:'#663caa',soft:'#f0ebfb'}
 ];
 const ORDER=[1,2,3,4,5,6,0];
 let timer=null,lastKey='';
@@ -26,11 +26,11 @@ function weekIndex(date,ws){const a=iso(anchorFor(parse(date)));return ws.findIn
 function rangeText(w){return `${w.start.toLocaleDateString('th-TH',{day:'numeric',month:'short'})} – ${w.anchor.toLocaleDateString('th-TH',{day:'numeric',month:'short'})}`}
 function englishMonth(y,m){return new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}
 async function api(action,payload={}){const {data,error}=await sbx.rpc('nlg_schedule_api',{p_code:'',p_action:action,p_payload:payload});if(error)throw error;return data}
-function row(type,label,value){const empty=!String(value??'').trim();return `<div class="mo-row mo-${type}${empty?' is-missing':''}"><strong>${label}</strong><b>${empty?'ยังไม่มีคนลง':esc(value)}</b></div>`}
+function row(type,label,value){const empty=!String(value??'').trim(),attention=empty&&type==='speaker';return `<div class="mo-row mo-${type}${attention?' is-missing':''}"><strong>${label}</strong><b>${empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</b></div>`}
 function card(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
-  const h=`<div class="mo-cardhead" style="background:${dc.soft}"><i class="mo-marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.main}">${dc.th}</div><div class="date">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</div></div></div>`;
-  if(x.kind==='special')return `<article class="mo-card mo-special-card" data-overview-edit="${x.id}" tabindex="0" role="button" aria-label="แก้ไข ${dc.th} ${d.getDate()}"><span class="mo-edit-hint">แตะเพื่อแก้ไข</span>${h}<div class="mo-special" style="background:${dc.soft};color:${dc.main}">SPECIAL EVENT</div></article>`;
+  const h=`<div class="mo-cardhead" style="background:${dc.soft}"><i class="mo-marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.ink}">${dc.th}</div><div class="date">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</div></div></div>`;
+  if(x.kind==='special')return `<article class="mo-card mo-special-card" data-overview-edit="${x.id}" tabindex="0" role="button" aria-label="แก้ไข ${dc.th} ${d.getDate()}"><span class="mo-edit-hint">แตะเพื่อแก้ไข</span>${h}<div class="mo-special" style="background:${dc.soft};color:${dc.ink}">SPECIAL EVENT<span class="mo-special-title">${esc(x.title||"")}</span></div></article>`;
   const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
   let rows=row('product','PRODUCT',x.product)+row('speaker','SPEAKER 1',people[0])+row('speaker','SPEAKER 2',people[1]);
   rows+=`<div class="mo-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
@@ -74,7 +74,7 @@ async function renderOverview(force=false){
     const meta=active.map(di=>{const diItems=items.filter(x=>parse(x.event_date).getDay()===di);return {di,specialOnly:diItems.length>0&&diItems.every(x=>x.kind==='special')}});
     const tracks=meta.map(x=>x.specialOnly?'minmax(150px,.58fr)':'minmax(245px,1fr)').join(' ');
     const grid=`125px ${tracks||'minmax(245px,1fr)'}`;
-    const heads=meta.map(x=>{const d=DAY[x.di];return `<div class="mo-colhead${x.specialOnly?' is-special-col':''}" style="background:${d.soft};color:${d.main}">${d.th}</div>`}).join('');
+    const heads=meta.map(x=>{const d=DAY[x.di];return `<div class="mo-colhead${x.specialOnly?' is-special-col':''}" style="background:${d.soft};color:${d.ink}">${d.th}</div>`}).join('');
     const rows=groups.map(g=>{
       const by={};g.items.forEach(x=>{const di=parse(x.event_date).getDay();(by[di]??=[]).push(x)});
       const cells=meta.map(dm=>{const arr=by[dm.di]||[];if(!arr.length)return `<div class="mo-daycell is-empty"></div>`;return `<div class="mo-daycell"><div class="mo-daystack" style="grid-template-rows:repeat(${arr.length},minmax(0,1fr))">${arr.map(x=>card(x,settings)).join('')}</div></div>`}).join('');

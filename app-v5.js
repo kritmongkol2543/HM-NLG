@@ -147,7 +147,7 @@ function cardHTML(x){
   const sets=state.settings.map(s=>`<div class="setline"><b>${esc(s.label)}</b><span>${esc(s.value)}</span></div>`).join('');
   return `<article class="daycard">${head}<div class="body"><div class="hmrows">${rows||'<div class="label">ไม่มีรายละเอียด HM</div>'}</div><div class="setbox"><div class="settitle">SET • DEFAULT</div>${sets}</div></div></article>`
 }
-function hmrow(label,value){const empty=!String(value??'').trim(),attention=empty&&label.startsWith('SPEAKER');return `<div class="hmrow${attention?' is-missing':''}"><div class="label">${label}</div><div class="value">${empty?(label==='PRODUCT'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</div></div>`}
+function hmrow(label,value){const empty=!String(value??'').trim(),attention=empty&&(label.startsWith('SPEAKER')||label==='เครื่อง'||label==='อุปกรณ์สาธิต');return `<div class="hmrow${attention?' is-missing':''}"><div class="label">${label}</div><div class="value">${empty?(label==='PRODUCT'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</div></div>`}
 
 function setKind(k){
   kind=k;
@@ -163,12 +163,20 @@ function updateSpeakerCount(){
   const missing=2-people.filter(x=>x.trim()).length;
   const el=$('#speakerCount');el.textContent=missing?'ยังขาด '+missing+' คน':'ครบ 2 คน';el.classList.toggle('is-missing',missing>0);
 }
+function updateBringCount(){
+  const slots=$('#bringOn').checked?[$('#fBringMachine').value,$('#fBringDemo').value]:['',''];
+  const left=2-slots.filter(x=>x.trim()).length;
+  const el=$('#bringCount');if(!el)return;
+  el.textContent=left?'ยังขาด '+left+' รายการ':'ครบ 2 รายการ';
+  el.classList.toggle('is-missing',left>0);
+}
 function syncOptionBoxes(){
   [['speakerOn','speakerBox',['fSpeaker1','fSpeaker2']],['productOn','productBox',['fProduct']],['bringOn','bringBox',['fBringMachine','fBringDemo']]].forEach(([c,b,inputs])=>{
     const on=$('#'+c).checked;$('#'+b).classList.toggle('disabled',!on);
     inputs.forEach(id=>{$('#'+id).disabled=!on});
   });
   updateSpeakerCount();
+  updateBringCount();
 }
 function openItem(id=null,date=null){
   editId=id;
@@ -242,7 +250,7 @@ function buildExport(){
   }).join('');
   board.innerHTML=`<div class="ex-head"><h1>${englishMonth(state.year,state.month)}</h1><p>Monthly HM Overview • แสดงเฉพาะวันที่มีตาราง</p></div>${weeksHTML||'<div class="empty">No schedule</div>'}`;
 }
-function hmExportRow(label,value){const empty=!String(value??'').trim();return `<div class="ex-row${empty?' is-missing':''}"><strong>${label}</strong><b>${empty?'ยังไม่มีคนลง':esc(value)}</b></div>`}
+function hmExportRow(label,value){const empty=!String(value??'').trim(),attention=empty&&(label.startsWith('SPEAKER')||label==='เครื่อง'||label==='อุปกรณ์สาธิต');return `<div class="ex-row${attention?' is-missing':''}"><strong>${label}</strong><b>${empty?(label==='PRODUCT'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</b></div>`}
 function exportCard(x){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.ink}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
@@ -272,6 +280,7 @@ async function exportPNG(){
 
 $('#kindSeg').onclick=e=>{const b=e.target.closest('[data-kind]');if(b)setKind(b.dataset.kind)};
 ['fSpeaker1','fSpeaker2'].forEach(id=>$('#'+id).addEventListener('input',updateSpeakerCount));
+['fBringMachine','fBringDemo'].forEach(id=>$('#'+id).addEventListener('input',updateBringCount));
 ['speakerOn','productOn','bringOn'].forEach(id=>$('#'+id).onchange=syncOptionBoxes);
 $('#saveItem').onclick=saveItem;$('#cancelItem').onclick=closeItem;$('#deleteItem').onclick=()=>{if(editId)deleteItem(editId)};
 itemModal.onclick=e=>{if(e.target===itemModal)closeItem()};

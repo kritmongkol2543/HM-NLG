@@ -83,6 +83,20 @@ async function exportColumnsPNG(){
     const data=await api('load_month',{month});
     const items=(data?.items||[]).map(x=>({...x,event_date:String(x.event_date).slice(0,10)}));
     buildBoard(y,mm-1,items,data?.settings||[]);
+    // Ensure the same Google Sans glyphs are available for Thai/English PNG output.
+    // Keep export usable when Google Fonts cannot be reached.
+    if(document.fonts?.load){
+      try{
+        await Promise.race([
+          Promise.all([
+            document.fonts.load('400 16px "Google Sans"','ภาษาไทย อุปกรณ์สาธิต'),
+            document.fonts.load('700 16px "Google Sans"','Speaker Bring January 2027'),
+            document.fonts.ready
+          ]),
+          new Promise(resolve=>setTimeout(resolve,2500))
+        ]);
+      }catch(e){console.warn('Google Sans unavailable; exporting with fallback font',e)}
+    }
     await new Promise(r=>setTimeout(r,100));
     const c=await html2canvas($('#exportBoard'),{backgroundColor:'#f8f8fa',scale:1.5,useCORS:true,logging:false,width:1800});
     const blob=await new Promise(r=>c.toBlob(r,'image/png',1));

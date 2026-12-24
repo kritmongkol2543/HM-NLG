@@ -26,7 +26,7 @@ async function api(action,payload={}){const {data,error}=await sbx.rpc('nlg_sche
 function detailRow(type,label,value){
   const empty=!String(value??'').trim();
   const text=empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value);
-  return `<div class="ex-row ex-${type}${empty&&type==='speaker'?' is-missing':''}"><strong>${label}</strong><b>${text}</b></div>`
+  return `<div class="ex-row ex-${type}${empty&&(type==='speaker'||type==='bring')?' is-missing':''}"><strong>${label}</strong><b>${text}</b></div>`
 }
 function exCard(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];

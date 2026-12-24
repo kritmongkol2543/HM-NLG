@@ -25,13 +25,13 @@ function englishMonth(y,m){return new Date(y,m,1).toLocaleDateString('en-US',{mo
 async function api(action,payload={}){const {data,error}=await sbx.rpc('nlg_schedule_api',{p_code:'',p_action:action,p_payload:payload});if(error)throw error;return data}
 function detailRow(type,label,value){
   const empty=!String(value??'').trim();
-  const text=empty?'ยังไม่มีคนลง':esc(value);
-  return `<div class="ex-row ex-${type}${empty?' is-missing':''}"><strong>${label}</strong><b>${text}</b></div>`
+  const text=empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value);
+  return `<div class="ex-row ex-${type}${empty&&type==='speaker'?' is-missing':''}"><strong>${label}</strong><b>${text}</b></div>`
 }
 function exCard(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.main}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
-  if(x.kind==='special')return `<div class="ex-card ex-special-card">${h}<div class="ex-special" style="background:${dc.soft};color:${dc.main}">SPECIAL EVENT</div></div>`;
+  if(x.kind==='special')return `<div class="ex-card ex-special-card">${h}<div class="ex-special" style="background:${dc.soft};color:${dc.main}">SPECIAL EVENT<span class="ex-special-title">${esc(x.title||"")}</span></div></div>`;
   let r='';
   const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
   r+=detailRow('product','PRODUCT',x.product||'');

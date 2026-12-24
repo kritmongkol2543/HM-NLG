@@ -1,0 +1,118 @@
+/* v11 — compact, legible schedule cards. Shared visual system for overview + 1800px landscape export.
+   Changes presentation only: no event, workflow, card click or save rules. */
+.mo-body,#exportBoard .ex-body{container-type:inline-size}
+.mo-body{padding:12px 14px 13px}
+.mo-keyrows,#exportBoard .ex-keyrows{gap:0}
+.mo-cardhead{min-height:56px;padding:10px 13px}
+.mo-cardhead .dow{font-size:12px;line-height:1.3}
+.mo-cardhead .date{font-size:22px;line-height:1.16;letter-spacing:-.015em}
+.mo-row.mo-product{grid-template-columns:108px minmax(0,1fr);padding:8px 0 11px;gap:12px;align-items:baseline;border-bottom:0}
+.mo-row.mo-product strong{font-size:12px;line-height:1.35;padding:0;letter-spacing:.035em;color:#515c6a}
+.mo-row.mo-product b{font-size:24px;line-height:1.22;letter-spacing:-.015em;font-weight:900}
+.mo-pair,#exportBoard .ex-pair{
+  display:grid;grid-template-columns:108px minmax(0,1fr);
+  gap:12px;align-items:start;min-width:0;
+  border-top:1px solid #e5e9ef;padding:10px 0;
+}
+.mo-pair-heading,#exportBoard .ex-pair-heading{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.mo-pair-heading strong,#exportBoard .ex-pair-heading strong{font-size:13px;line-height:1.35;font-weight:850;letter-spacing:.035em;color:#515c6a}
+.mo-pair-values,#exportBoard .ex-pair-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;min-width:0}
+.mo-slot,#exportBoard .ex-slot{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.mo-slot+.mo-slot,#exportBoard .ex-slot+.ex-slot{border-left:1px solid #e5e9ef;padding-left:14px}
+.mo-slot-label,#exportBoard .ex-slot-label{font-size:13px;line-height:1.35;font-weight:750;color:#687381;letter-spacing:.012em}
+.mo-slot b{display:block;min-width:0;max-width:100%;font-size:20px;font-weight:850;line-height:1.28;color:#17212f;letter-spacing:-.01em;overflow-wrap:anywhere}
+.mo-slot.is-missing .mo-slot-label,.mo-slot.is-missing b,
+#exportBoard .ex-slot.is-missing .ex-slot-label,#exportBoard .ex-slot.is-missing b{color:#b42318}
+.mo-slot.is-missing b{font-size:17px;line-height:1.35}
+.mo-pair-heading .mo-crew{margin:0;padding:5px 8px;font-size:11px;line-height:1.3;border-radius:7px;font-weight:850}
+.mo-set{padding-top:10px;margin-top:auto;border-top:1px solid #e5e9ef;opacity:1}
+.mo-settitle{font-size:11px;line-height:1.3;letter-spacing:.075em;color:#576474;margin-bottom:6px}
+.mo-setline{font-size:13px;line-height:1.25;padding:1px 0;color:#465366;gap:10px}
+.mo-setline span:first-child{font-weight:600}
+.mo-setline span:last-child{font-weight:850;color:#1e2937}
+.mo-weeklabel{min-height:0;padding:14px}
+.mo-weeklabel b{font-size:22px}
+.mo-weeklabel span{font-size:12px}
+.mo-daycell,.mo-card{min-height:0}
+.mo-edit-hint{font-size:11px}
+.mo-colhead{font-size:13px}
+.mo-head h1{font-size:clamp(34px,3.5vw,46px)}
+.mo-head p{font-size:12px}
+.mo-special-title{font-size:17px;line-height:1.35}
+
+/* Export has its own larger, absolute type sizes because the 1800px PNG is downscaled in chat/LINE. */
+#exportBoard{width:1800px}
+#exportBoard .ex-head h1{font-size:52px;line-height:1.08}
+#exportBoard .ex-head p{font-size:16px;line-height:1.45}
+#exportBoard .ex-colhead{height:44px;font-size:15px}
+#exportBoard .ex-weeklabel{min-height:0;padding:15px}
+#exportBoard .ex-weeklabel b{font-size:25px;line-height:1.1}
+#exportBoard .ex-weeklabel span{font-size:14px;line-height:1.5}
+#exportBoard .ex-daycell{min-height:0}
+#exportBoard .ex-cardhead{min-height:59px;padding:12px 14px;gap:10px}
+#exportBoard .ex-cardhead b{font-size:24px;line-height:1.13}
+#exportBoard .ex-cardhead span{font-size:13px}
+#exportBoard .ex-body{padding:12px 14px 13px}
+#exportBoard .ex-row.ex-product{grid-template-columns:114px minmax(0,1fr);padding:8px 0 11px;gap:13px;align-items:baseline;border-bottom:0}
+#exportBoard .ex-row.ex-product strong{font-size:14px;line-height:1.35;letter-spacing:.035em;color:#515c6a;padding:0}
+#exportBoard .ex-row.ex-product b{font-size:28px;line-height:1.2;letter-spacing:-.02em;font-weight:900}
+#exportBoard .ex-pair{grid-template-columns:114px minmax(0,1fr);gap:13px;padding:11px 0}
+#exportBoard .ex-pair-heading strong{font-size:14px}
+#exportBoard .ex-slot-label{font-size:14px}
+#exportBoard .ex-slot b{display:block;max-width:100%;font-size:23px;line-height:1.28;font-weight:850;color:#17212f;letter-spacing:-.012em;overflow-wrap:anywhere}
+#exportBoard .ex-slot.is-missing b{font-size:20px;line-height:1.4}
+#exportBoard .ex-pair-heading .ex-crew{margin:0;padding:5px 8px;font-size:12px;line-height:1.3;border-radius:7px;font-weight:850}
+#exportBoard .ex-set{padding-top:11px;border-top:1px solid #e5e9ef;opacity:1}
+#exportBoard .ex-settitle{font-size:14px;line-height:1.3;letter-spacing:.065em;color:#576474;margin-bottom:6px}
+#exportBoard .ex-setline{font-size:16px;line-height:1.25;padding:1px 0;gap:10px;color:#465366}
+#exportBoard .ex-setline span:first-child{font-weight:650}
+#exportBoard .ex-setline span:last-child{font-weight:850;color:#1e2937}
+#exportBoard .ex-exportnote{font-size:12px;line-height:1.4}
+#exportBoard .ex-special-title{font-size:19px;line-height:1.35}
+
+/* Container queries follow the actual card width, not the browser viewport.
+   With many active weekdays the same board becomes narrow: labels move above the values. */
+@container (max-width:465px){
+  .mo-row.mo-product,#exportBoard .ex-row.ex-product{grid-template-columns:86px minmax(0,1fr);gap:9px}
+  .mo-pair,#exportBoard .ex-pair{grid-template-columns:minmax(0,1fr);gap:7px}
+  .mo-pair-heading,#exportBoard .ex-pair-heading{flex-direction:row;flex-wrap:wrap;align-items:center;gap:9px}
+  .mo-pair-values,#exportBoard .ex-pair-values{column-gap:10px}
+  .mo-slot+.mo-slot,#exportBoard .ex-slot+.ex-slot{padding-left:10px}
+}
+@container (max-width:290px){
+  .mo-row.mo-product,#exportBoard .ex-row.ex-product{grid-template-columns:minmax(0,1fr);gap:4px;align-items:start}
+  .mo-row.mo-product b,#exportBoard .ex-row.ex-product b{min-width:0;overflow-wrap:anywhere}
+  .mo-setline,#exportBoard .ex-setline{grid-template-columns:minmax(0,1fr);gap:2px}
+  .mo-setline span:last-child,#exportBoard .ex-setline span:last-child{text-align:left}
+  .mo-setline span,#exportBoard .ex-setline span{min-width:0;overflow-wrap:anywhere}
+  #exportBoard .ex-setline{font-size:13px;line-height:1.3}
+  .mo-setline{font-size:12px}
+  .mo-slot b,#exportBoard .ex-slot b{font-size:18px}
+  .mo-slot.is-missing b,#exportBoard .ex-slot.is-missing b{font-size:16px}
+  .mo-slot-label,#exportBoard .ex-slot-label{font-size:11.5px}
+  .mo-row.mo-product b,#exportBoard .ex-row.ex-product b{font-size:21px}
+}
+@container (max-width:225px){
+  .mo-pair-values,#exportBoard .ex-pair-values{grid-template-columns:minmax(0,1fr);row-gap:9px}
+  .mo-slot+.mo-slot,#exportBoard .ex-slot+.ex-slot{border-left:0;border-top:1px solid #e5e9ef;padding-left:0;padding-top:8px}
+}
+@media(max-width:899px){
+  .mo-cardhead{padding-right:96px}
+  .mo-row.mo-product{grid-template-columns:86px minmax(0,1fr);align-items:baseline}
+  .mo-row.mo-product strong{font-size:12px}
+  .mo-row.mo-product b{font-size:22px}
+  .mo-slot b{font-size:19px}
+  .mo-setline{font-size:13px}
+  .mo-weeklabel{min-height:0!important}
+  .mo-weeklabel b{font-size:18px}
+  .mo-weeklabel span{font-size:11.5px}
+}
+@media(max-width:390px){
+  .mo-cardhead .date{font-size:21px}
+  .mo-pair{padding:9px 0}
+  .mo-slot b{font-size:18px}
+  .mo-setline{font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mo-card{transition:none}
+}

@@ -28,6 +28,16 @@ function detailRow(type,label,value){
   const text=empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value);
   return `<div class="ex-row ex-${type}${empty&&(type==='speaker'||type==='bring')?' is-missing':''}"><strong>${label}</strong><b>${text}</b></div>`
 }
+function detailPair(type,values,sourceRaw=''){
+  const speaker=type==='speaker',labels=speaker?['SPEAKER 1','SPEAKER 2']:['เครื่อง','อุปกรณ์สาธิต'];
+  const remaining=speaker?NLGParts.missing(sourceRaw):0;
+  const status=speaker?`<span class="ex-crew${remaining?' is-missing':''}">${NLGParts.speakerStatus(sourceRaw)}</span>`:'';
+  const slots=labels.map((label,i)=>{
+    const value=String(values[i]??'').trim(),empty=!value;
+    return `<div class="ex-slot${empty?' is-missing':''}"><span class="ex-slot-label">${label}</span><b>${empty?'ยังไม่มีคนลง':esc(value)}</b></div>`;
+  }).join('');
+  return `<div class="ex-pair ex-pair-${type}"><div class="ex-pair-heading"><strong>${speaker?'SPEAKERS':'BRING'}</strong>${status}</div><div class="ex-pair-values">${slots}</div></div>`;
+}
 function exCard(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.ink}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
@@ -35,10 +45,8 @@ function exCard(x,settings){
   let r='';
   const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
   r+=detailRow('product','PRODUCT',x.product||'');
-  r+=detailRow('speaker','SPEAKER 1',people[0]);
-  r+=detailRow('speaker','SPEAKER 2',people[1]);
-  r+=`<div class="ex-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
-  if(x.kind==='hm_large')r+=detailRow('bring','เครื่อง',brings[0])+detailRow('bring','อุปกรณ์สาธิต',brings[1]);
+  r+=detailPair('speaker',people,x.speaker);
+  if(x.kind==='hm_large')r+=detailPair('bring',brings,x.bring);
   const s=(settings||[]).map(z=>`<div class="ex-setline"><span>${esc(z.label)}</span><span>${esc(z.value)}</span></div>`).join('');
   return `<div class="ex-card">${h}<div class="ex-body"><div class="ex-keyrows">${r}</div><div class="ex-set"><div class="ex-settitle">DEFAULT SET</div>${s}</div></div></div>`
 }

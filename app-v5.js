@@ -7,13 +7,13 @@ const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const DAY=[
-  {th:'อาทิตย์',short:'อา.',main:'#f05b65',soft:'#fdebed'},
-  {th:'จันทร์',short:'จ.',main:'#d59b00',soft:'#fff5cf'},
-  {th:'อังคาร',short:'อ.',main:'#df6d9f',soft:'#fbe6ef'},
-  {th:'พุธ',short:'พ.',main:'#4da875',soft:'#e8f6ee'},
-  {th:'พฤหัส',short:'พฤ.',main:'#ed852a',soft:'#fff0df'},
-  {th:'ศุกร์',short:'ศ.',main:'#4779d8',soft:'#eaf1ff'},
-  {th:'เสาร์',short:'ส.',main:'#8664d2',soft:'#f0ebfb'}
+  {th:'อาทิตย์',short:'อา.',main:'#f05b65',ink:'#ad2330',soft:'#fdebed'},
+  {th:'จันทร์',short:'จ.',main:'#d59b00',ink:'#725200',soft:'#fff5cf'},
+  {th:'อังคาร',short:'อ.',main:'#df6d9f',ink:'#95284e',soft:'#fbe6ef'},
+  {th:'พุธ',short:'พ.',main:'#4da875',ink:'#17643c',soft:'#e8f6ee'},
+  {th:'พฤหัส',short:'พฤ.',main:'#ed852a',ink:'#90500f',soft:'#fff0df'},
+  {th:'ศุกร์',short:'ศ.',main:'#4779d8',ink:'#2855a0',soft:'#eaf1ff'},
+  {th:'เสาร์',short:'ส.',main:'#8664d2',ink:'#663caa',soft:'#f0ebfb'}
 ];
 let state={year:0,month:0,items:[],settings:[]};
 let editId=null,kind='hm_large',busy=false;
@@ -119,7 +119,7 @@ async function migrateLocalIfNeeded(){
 
 function render(){
   $('#monthTitle').textContent=monthName(state.year,state.month);
-  $('#legend').innerHTML=DAY.map(d=>`<span class="pill" style="background:${d.soft};color:${d.main}">${d.th}</span>`).join('');
+  $('#legend').innerHTML=DAY.map(d=>`<span class="pill" style="background:${d.soft};color:${d.ink}">${d.th}</span>`).join('');
   const ws=buildWeeks(state.year,state.month),groups=[];
   ws.forEach((w,i)=>{
     const items=state.items.filter(x=>weekIndex(x.event_date,ws)===i).sort((a,b)=>a.event_date.localeCompare(b.event_date));
@@ -135,8 +135,8 @@ function weekHTML(w,i,items){
 }
 function cardHTML(x){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
-  const head=`<div class="daytop" style="background:${dc.soft}"><div class="dayidentity"><i class="marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.main}">${dc.th}</div><div class="datebig">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'long'})}</div></div></div><div class="tools"><button type="button" class="iconbtn" data-edit="${x.id}" aria-label="แก้ไขตาราง ${dc.th} ${d.getDate()}">✎</button></div></div>`;
-  if(x.kind==='special') return `<article class="daycard">${head}<div class="special"><div class="specialtitle" style="background:${dc.soft};color:${dc.main}">${esc(x.title||'Special Event')}</div></div></article>`;
+  const head=`<div class="daytop" style="background:${dc.soft}"><div class="dayidentity"><i class="marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.ink}">${dc.th}</div><div class="datebig">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'long'})}</div></div></div><div class="tools"><button type="button" class="iconbtn" data-edit="${x.id}" aria-label="แก้ไขตาราง ${dc.th} ${d.getDate()}">✎</button></div></div>`;
+  if(x.kind==='special') return `<article class="daycard">${head}<div class="special"><div class="specialtitle" style="background:${dc.soft};color:${dc.ink}">${esc(x.title||'Special Event')}</div></div></article>`;
   const speakers=NLGParts.speaker(x.speaker);
   let rows=hmrow('PRODUCT',x.product)+hmrow('SPEAKER 1',speakers[0])+hmrow('SPEAKER 2',speakers[1]);
   rows+=`<div class="hm-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
@@ -245,8 +245,8 @@ function buildExport(){
 function hmExportRow(label,value){const empty=!String(value??'').trim();return `<div class="ex-row${empty?' is-missing':''}"><strong>${label}</strong><b>${empty?'ยังไม่มีคนลง':esc(value)}</b></div>`}
 function exportCard(x){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
-  const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.main}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
-  if(x.kind==='special')return `<div class="ex-card">${h}<div class="ex-special" style="color:${dc.main}">${esc(x.title||'Special Event')}</div></div>`;
+  const h=`<div class="ex-cardhead" style="background:${dc.soft}"><i class="marker" style="background:${dc.main}"></i><div><span style="color:${dc.ink}">${dc.th}</span><br><b>${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</b></div></div>`;
+  if(x.kind==='special')return `<div class="ex-card">${h}<div class="ex-special" style="color:${dc.ink}">${esc(x.title||'Special Event')}</div></div>`;
   const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
   let r=hmExportRow('PRODUCT',x.product)+hmExportRow('SPEAKER 1',people[0])+hmExportRow('SPEAKER 2',people[1]);
   r+=`<div class="ex-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;

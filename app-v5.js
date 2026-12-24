@@ -135,7 +135,7 @@ function weekHTML(w,i,items){
 }
 function cardHTML(x){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
-  const head=`<div class="daytop" style="background:${dc.soft}"><div class="dayidentity"><i class="marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.main}">${dc.th}</div><div class="datebig">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'long'})}</div></div></div><div class="tools"><button class="iconbtn" data-edit="${x.id}">✎</button></div></div>`;
+  const head=`<div class="daytop" style="background:${dc.soft}"><div class="dayidentity"><i class="marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.main}">${dc.th}</div><div class="datebig">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'long'})}</div></div></div><div class="tools"><button type="button" class="iconbtn" data-edit="${x.id}" aria-label="แก้ไขตาราง ${dc.th} ${d.getDate()}">✎</button></div></div>`;
   if(x.kind==='special') return `<article class="daycard">${head}<div class="special"><div class="specialtitle" style="background:${dc.soft};color:${dc.main}">${esc(x.title||'Special Event')}</div></div></article>`;
   const speakers=NLGParts.speaker(x.speaker);
   let rows=hmrow('PRODUCT',x.product)+hmrow('SPEAKER 1',speakers[0])+hmrow('SPEAKER 2',speakers[1]);
@@ -147,11 +147,11 @@ function cardHTML(x){
   const sets=state.settings.map(s=>`<div class="setline"><b>${esc(s.label)}</b><span>${esc(s.value)}</span></div>`).join('');
   return `<article class="daycard">${head}<div class="body"><div class="hmrows">${rows||'<div class="label">ไม่มีรายละเอียด HM</div>'}</div><div class="setbox"><div class="settitle">SET • DEFAULT</div>${sets}</div></div></article>`
 }
-function hmrow(label,value){const empty=!String(value??'').trim();return `<div class="hmrow${empty?' is-missing':''}"><div class="label">${label}</div><div class="value">${empty?'ยังไม่มีคนลง':esc(value)}</div></div>`}
+function hmrow(label,value){const empty=!String(value??'').trim(),attention=empty&&label.startsWith('SPEAKER');return `<div class="hmrow${attention?' is-missing':''}"><div class="label">${label}</div><div class="value">${empty?(label==='PRODUCT'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</div></div>`}
 
 function setKind(k){
   kind=k;
-  $$('#kindSeg button').forEach(b=>b.classList.toggle('on',b.dataset.kind===k));
+  $('#kindSeg button').forEach(b=>{const selected=b.dataset.kind===k;b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))});
   $('#hmFields').style.display=k==='special'?'none':'block';
   $('#specialFields').style.display=k==='special'?'block':'none';
   $('#bringBox').style.display=k==='hm_large'?'block':'none';
@@ -222,7 +222,7 @@ async function deleteItem(id){
 }
 
 function openSettings(){
-  $('#settingsRows').innerHTML=state.settings.map((s,i)=>`<div class="settingrow"><input data-si="${i}" data-sf="label" value="${esc(s.label)}"><input data-si="${i}" data-sf="value" value="${esc(s.value)}"></div>`).join('');
+  $('#settingsRows').innerHTML=state.settings.map((s,i)=>`<div class="settingrow"><input data-si="${i}" data-sf="label" aria-label="ชื่อรายการ Set แถว ${i+1}" value="${esc(s.label)}"><input data-si="${i}" data-sf="value" aria-label="ค่า Set แถว ${i+1}" value="${esc(s.value)}"></div>`).join('');
   settingsModal.classList.add('open')
 }
 async function saveSettings(){

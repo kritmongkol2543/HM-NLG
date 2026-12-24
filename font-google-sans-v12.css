@@ -1,0 +1,15 @@
+/* HM-NLG typography v12
+   Official Google Fonts family: Google Sans (Thai + Latin).
+   Keep all existing size, weight, spacing and component rules unchanged. */
+:root{
+  --nlg-font:"Google Sans","Noto Sans Thai","Segoe UI",Tahoma,Arial,sans-serif;
+}
+html,body,
+button,input,select,textarea,
+.app,.toolbar,.sheet,.modal,.toast,
+#mainOverview,#exportBoard{
+  font-family:var(--nlg-font);
+}
+/* Export is rendered offscreen by html2canvas; give the capture root an
+   explicit family so cloned documents reproduce the same text metrics. */
+#exportBoard{font-family:var(--nlg-font)}

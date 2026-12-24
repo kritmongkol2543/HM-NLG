@@ -90,7 +90,7 @@ async function exportColumnsPNG(){
         await Promise.race([
           Promise.all([
             document.fonts.load('400 16px "Google Sans"','ภาษาไทย อุปกรณ์สาธิต'),
-            document.fonts.load('700 16px "Google Sans"','Speaker Bring January 2027'),
+            document.fonts.load('700 16px "Google Sans"','Speaker Bring มกราคม อุปกรณ์สาธิต 2027'),
             document.fonts.ready
           ]),
           new Promise(resolve=>setTimeout(resolve,2500))

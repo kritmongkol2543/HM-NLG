@@ -91,8 +91,14 @@ document.addEventListener('click',e=>{
   const fit=e.target.closest?.('[data-mo-fit]');if(fit){fitPage();return}
   const c=e.target.closest?.('[data-overview-edit]');if(!c)return;
   const id=c.dataset.overviewEdit;
-  const hidden=document.querySelector(`#weeks [data-edit="${CSS.escape(id)}"]`);
-  if(hidden)hidden.click();
+  // Invoke the app's edit handler directly; the original #weeks list is hidden in overview mode.
+  if(typeof window.NLGEditItemById==='function'){
+    void window.NLGEditItemById(id).catch(e=>console.error('เปิดรายการแก้ไขไม่สำเร็จ',e));
+  }else{
+    console.error('NLG edit handler unavailable; refresh the page to load the latest app.');
+    const status=document.querySelector('#status');
+    if(status){status.textContent='โปรดรีเฟรชหน้าเว็บเพื่อแก้ไข';status.className='status err'}
+  }
 });
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-overview-edit]')){e.preventDefault();e.target.click()}});
 $('#month')?.addEventListener('change',()=>schedule(true));

@@ -277,7 +277,23 @@ $('#saveItem').onclick=saveItem;$('#cancelItem').onclick=closeItem;$('#deleteIte
 itemModal.onclick=e=>{if(e.target===itemModal)closeItem()};
 $('#settingsBtn').onclick=openSettings;$('#cancelSettings').onclick=()=>settingsModal.classList.remove('open');$('#saveSettings').onclick=saveSettings;
 settingsModal.onclick=e=>{if(e.target===settingsModal)settingsModal.classList.remove('open')};
-weeks.onclick=e=>{const ed=e.target.closest('[data-edit]');if(ed)return openItem(ed.dataset.edit)};
+// Stable edit entrypoint for the visible month overview. Do not depend on hidden #weeks buttons.
+async function editItemById(id){
+  const key=String(id??'');
+  if(!key)return false;
+  if(busy){toast('กำลังบันทึก กรุณาลองอีกครั้ง');return false}
+  let item=state.items.find(x=>String(x.id)===key);
+  if(!item){
+    // The overview fetches independently; refresh once if its item is newer than local state.
+    await load(state.year,state.month);
+    item=state.items.find(x=>String(x.id)===key);
+  }
+  if(!item){toast('ไม่พบรายการ กรุณารีเฟรชหน้าเว็บ');return false}
+  openItem(item.id);
+  return true;
+}
+window.NLGEditItemById=editItemById;
+weeks.onclick=e=>{const ed=e.target.closest('[data-edit]');if(ed)void editItemById(ed.dataset.edit)};
 $('#addTop').onclick=$('#fab').onclick=()=>openItem();
 $('#prev').onclick=()=>{const d=new Date(state.year,state.month-1,1);load(d.getFullYear(),d.getMonth())};
 $('#next').onclick=()=>{const d=new Date(state.year,state.month+1,1);load(d.getFullYear(),d.getMonth())};

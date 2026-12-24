@@ -26,7 +26,7 @@ function weekIndex(date,ws){const a=iso(anchorFor(parse(date)));return ws.findIn
 function rangeText(w){return `${w.start.toLocaleDateString('th-TH',{day:'numeric',month:'short'})} – ${w.anchor.toLocaleDateString('th-TH',{day:'numeric',month:'short'})}`}
 function englishMonth(y,m){return new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}
 async function api(action,payload={}){const {data,error}=await sbx.rpc('nlg_schedule_api',{p_code:'',p_action:action,p_payload:payload});if(error)throw error;return data}
-function row(type,label,value){const empty=!String(value??'').trim(),attention=empty&&type==='speaker';return `<div class="mo-row mo-${type}${attention?' is-missing':''}"><strong>${label}</strong><b>${empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</b></div>`}
+function row(type,label,value){const empty=!String(value??'').trim(),attention=empty&&(type==='speaker'||type==='bring');return `<div class="mo-row mo-${type}${attention?' is-missing':''}"><strong>${label}</strong><b>${empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</b></div>`}
 function card(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const h=`<div class="mo-cardhead" style="background:${dc.soft}"><i class="mo-marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.ink}">${dc.th}</div><div class="date">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</div></div></div>`;

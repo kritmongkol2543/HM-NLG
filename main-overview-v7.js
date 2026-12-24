@@ -27,14 +27,23 @@ function rangeText(w){return `${w.start.toLocaleDateString('th-TH',{day:'numeric
 function englishMonth(y,m){return new Date(y,m,1).toLocaleDateString('en-US',{month:'long',year:'numeric'})}
 async function api(action,payload={}){const {data,error}=await sbx.rpc('nlg_schedule_api',{p_code:'',p_action:action,p_payload:payload});if(error)throw error;return data}
 function row(type,label,value){const empty=!String(value??'').trim(),attention=empty&&(type==='speaker'||type==='bring');return `<div class="mo-row mo-${type}${attention?' is-missing':''}"><strong>${label}</strong><b>${empty?(type==='product'?'ยังไม่ระบุ':'ยังไม่มีคนลง'):esc(value)}</b></div>`}
+function pair(type,values,sourceRaw=''){
+  const speaker=type==='speaker',labels=speaker?['SPEAKER 1','SPEAKER 2']:['เครื่อง','อุปกรณ์สาธิต'];
+  const remaining=speaker?NLGParts.missing(sourceRaw):0;
+  const status=speaker?`<span class="mo-crew${remaining?' is-missing':''}">${NLGParts.speakerStatus(sourceRaw)}</span>`:'';
+  const slots=labels.map((label,i)=>{
+    const value=String(values[i]??'').trim(),empty=!value;
+    return `<div class="mo-slot${empty?' is-missing':''}"><span class="mo-slot-label">${label}</span><b>${empty?'ยังไม่มีคนลง':esc(value)}</b></div>`;
+  }).join('');
+  return `<div class="mo-pair mo-pair-${type}"><div class="mo-pair-heading"><strong>${speaker?'SPEAKERS':'BRING'}</strong>${status}</div><div class="mo-pair-values">${slots}</div></div>`;
+}
 function card(x,settings){
   const d=parse(x.event_date),dc=DAY[d.getDay()];
   const h=`<div class="mo-cardhead" style="background:${dc.soft}"><i class="mo-marker" style="background:${dc.main}"></i><div><div class="dow" style="color:${dc.ink}">${dc.th}</div><div class="date">${d.getDate()} ${d.toLocaleDateString('th-TH',{month:'short'})}</div></div></div>`;
   if(x.kind==='special')return `<article class="mo-card mo-special-card" data-overview-edit="${x.id}" tabindex="0" role="button" aria-label="แก้ไข ${dc.th} ${d.getDate()}"><span class="mo-edit-hint">แตะเพื่อแก้ไข</span>${h}<div class="mo-special" style="background:${dc.soft};color:${dc.ink}">SPECIAL EVENT<span class="mo-special-title">${esc(x.title||"")}</span></div></article>`;
   const people=NLGParts.speaker(x.speaker),brings=NLGParts.bring(x.bring);
-  let rows=row('product','PRODUCT',x.product)+row('speaker','SPEAKER 1',people[0])+row('speaker','SPEAKER 2',people[1]);
-  rows+=`<div class="mo-crew${NLGParts.missing(x.speaker)?' is-missing':''}">${NLGParts.speakerStatus(x.speaker)}</div>`;
-  if(x.kind==='hm_large')rows+=row('bring','เครื่อง',brings[0])+row('bring','อุปกรณ์สาธิต',brings[1]);
+  let rows=row('product','PRODUCT',x.product)+pair('speaker',people,x.speaker);
+  if(x.kind==='hm_large')rows+=pair('bring',brings,x.bring);
   const sets=(settings||[]).map(z=>`<div class="mo-setline"><span>${esc(z.label)}</span><span>${esc(z.value)}</span></div>`).join('');
   return `<article class="mo-card" data-overview-edit="${x.id}" tabindex="0" role="button" aria-label="แก้ไข ${dc.th} ${d.getDate()}"><span class="mo-edit-hint">แตะเพื่อแก้ไข</span>${h}<div class="mo-body"><div class="mo-keyrows">${rows}</div><div class="mo-set"><div class="mo-settitle">DEFAULT SET</div>${sets}</div></div></article>`
 }

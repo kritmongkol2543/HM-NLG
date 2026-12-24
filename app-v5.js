@@ -151,7 +151,7 @@ function hmrow(label,value){const empty=!String(value??'').trim(),attention=empt
 
 function setKind(k){
   kind=k;
-  $('#kindSeg button').forEach(b=>{const selected=b.dataset.kind===k;b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))});
+  document.querySelectorAll('#kindSeg button').forEach(b=>{const selected=b.dataset.kind===k;b.classList.toggle('on',selected);b.setAttribute('aria-pressed',String(selected))});
   $('#hmFields').style.display=k==='special'?'none':'block';
   $('#specialFields').style.display=k==='special'?'block':'none';
   $('#bringBox').style.display=k==='hm_large'?'block':'none';
